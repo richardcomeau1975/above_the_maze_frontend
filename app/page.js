@@ -7,7 +7,7 @@ export default function Home() {
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
         <h1 className="text-2xl font-semibold text-foreground mb-2">Above the Maze</h1>
-        <p className="text-text-muted text-sm">Navigate to your student URL to get started.</p>
+        <p className="text-text-muted text-sm">Use the link your instructor shared to access your dashboard.</p>
       </div>
     </div>
   );

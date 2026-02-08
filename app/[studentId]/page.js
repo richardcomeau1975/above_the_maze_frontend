@@ -20,7 +20,13 @@ export default function CourseListPage() {
     setLoading(true);
     getCourses(studentId)
       .then((data) => {
-        const list = Array.isArray(data) ? data : data.courses || [];
+        const raw = Array.isArray(data) ? data : data.courses || [];
+        // Normalize: backend may return plain strings or objects
+        const list = raw.map((c) =>
+          typeof c === "string"
+            ? { course_code: c, course_name: c.replace(/_/g, " ") }
+            : c
+        );
         setCourses(list);
       })
       .catch((e) => setError(e.message))
