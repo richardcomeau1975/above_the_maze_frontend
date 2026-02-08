@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import {
+  getCourses,
   getOutputs,
   analyzeFiles,
   startGeneration,
@@ -42,6 +43,9 @@ export default function WeekPage() {
   // Re-upload mode
   const [showUpload, setShowUpload] = useState(false);
 
+  // Course config (for tutor/notebookLM URLs)
+  const [courseConfig, setCourseConfig] = useState(null);
+
   // Load existing outputs
   const loadOutputs = useCallback(() => {
     setLoading(true);
@@ -60,6 +64,17 @@ export default function WeekPage() {
   useEffect(() => {
     loadOutputs();
   }, [loadOutputs]);
+
+  // Fetch course config for tutor/notebookLM URLs
+  useEffect(() => {
+    getCourses(studentId).then((data) => {
+      const list = Array.isArray(data) ? data : data.courses || [];
+      const match = list.find(
+        (c) => (c.course_code || c.code || c.name) === courseCode
+      );
+      if (match) setCourseConfig(match);
+    }).catch(() => {});
+  }, [studentId, courseCode]);
 
   // Handle file selection
   const handleFilesSelected = (selectedFiles) => {
@@ -284,6 +299,36 @@ export default function WeekPage() {
                 />
               </div>
             ))}
+
+            {/* Divider before launch buttons */}
+            {(courseConfig?.tutor_url || courseConfig?.notebooklm_url) && (
+              <div className="border-t border-border my-4" />
+            )}
+
+            {/* Launch buttons */}
+            <div className="space-y-3 mb-4">
+              {courseConfig?.tutor_url && (
+                <OutputRow
+                  type="tutor"
+                  name="Open Tutor"
+                  description="Launch your ChatGPT tutor in a new window"
+                  actionLabel="Launch"
+                  actionStyle="green"
+                  actionUrl={courseConfig.tutor_url}
+                />
+              )}
+
+              {courseConfig?.notebooklm_url && (
+                <OutputRow
+                  type="notebooklm"
+                  name="Open NotebookLM"
+                  description="Launch NotebookLM in a new window"
+                  actionLabel="Launch"
+                  actionStyle="green"
+                  actionUrl={courseConfig.notebooklm_url}
+                />
+              )}
+            </div>
 
             {/* Re-upload button */}
             <div className="text-center mt-8">

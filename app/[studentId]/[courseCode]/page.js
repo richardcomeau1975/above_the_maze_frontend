@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getTopics } from "../../../lib/api";
+import { getCourses, getTopics } from "../../../lib/api";
 import Header from "../../../components/Header";
 import WeekCell from "../../../components/WeekCell";
 import { Loader2 } from "lucide-react";
@@ -16,6 +16,7 @@ export default function WeekGridPage() {
   const [weeks, setWeeks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [courseName, setCourseName] = useState(courseCode.replace(/_/g, " "));
 
   useEffect(() => {
     setLoading(true);
@@ -28,6 +29,16 @@ export default function WeekGridPage() {
       .finally(() => setLoading(false));
   }, [studentId, courseCode]);
 
+  useEffect(() => {
+    getCourses(studentId).then((data) => {
+      const list = Array.isArray(data) ? data : data.courses || [];
+      const match = list.find(
+        (c) => (c.course_code || c.code || c.name) === courseCode
+      );
+      if (match) setCourseName(match.course_name || match.name || courseCode);
+    }).catch(() => {});
+  }, [studentId, courseCode]);
+
   return (
     <div className="min-h-screen bg-background">
       <Header
@@ -36,9 +47,11 @@ export default function WeekGridPage() {
       />
       <main className="max-w-5xl mx-auto px-6 py-10">
         <h1 className="text-2xl font-bold text-foreground mb-2">
-          {courseCode.replace(/_/g, " ")}
+          {courseName}
         </h1>
-        <p className="text-text-muted text-sm mb-8">Select a week to view or generate materials</p>
+        <p className="text-text-muted text-sm font-mono mb-8">
+          {courseCode.replace(/_/g, " ")} · Select a week
+        </p>
 
         {loading ? (
           <div className="flex items-center justify-center py-20">
